@@ -1,0 +1,47 @@
+[
+  {
+    "number": "22",
+    "type": "Автобус",
+    "from": "Вокзал",
+    "to": "Каскад",
+    "interval": 15,
+    "accessible": true,
+    "price": 15
+  },
+  {
+    "number": "27",
+    "type": "Автобус",
+    "from": "Центр",
+    "to": "Крихівці",
+    "interval": 20,
+    "accessible": false,
+    "price": 15
+  },
+  {
+    "number": "2",
+    "type": "Тролейбус",
+    "from": "Вокзал",
+    "to": "Пасічна",
+    "interval": 12,
+    "accessible": true,
+    "price": 15
+  },
+  {
+    "number": "4",
+    "type": "Тролейбус",
+    "from": "Каскад",
+    "to": "Центр",
+    "interval": 18,
+    "accessible": false,
+    "price": 15
+  },
+  {
+    "number": "31",
+    "type": "Автобус",
+    "from": "Пасічна",
+    "to": "Вокзал",
+    "interval": 25,
+    "accessible": true,
+    "price": 15
+  }
+]

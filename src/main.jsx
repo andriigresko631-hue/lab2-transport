@@ -115,7 +115,6 @@ function App() {
   return (
     <main>
       <header>
-        <p>Лабораторна 2</p>
         <h1>Громадський транспорт міста</h1>
         <p>{useApi ? 'Джерело даних · REST API / PostgreSQL' : db ? 'Джерело даних · Cloud Firestore' : 'Демонстраційні маршрути'}</p>
       </header>

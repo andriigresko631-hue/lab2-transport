@@ -33,7 +33,7 @@ export default function RouteAssistant() {
   return (
     <section>
       <h2>Помічник з маршрутів</h2>
-      <p>Запитай про кінцеві зупинки, вартість або доступність транспорту. Запит передається до OpenAI.</p>
+      <p>Запитай про кінцеві зупинки, вартість або доступність транспорту. Запит передається до Gemini.</p>
       <form onSubmit={ask}>
         <label>Запит про маршрут
           <textarea value={question} onChange={(event) => setQuestion(event.target.value)}

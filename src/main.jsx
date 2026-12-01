@@ -5,6 +5,7 @@ import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
 import { db, auth, google } from './firebase.js'
 import demo from '../routes.json'
 import Feedback from './Feedback.jsx'
+import RouteAssistant from './RouteAssistant.jsx'
 import './style.css'
 
 const pageSize = 3
@@ -119,11 +120,11 @@ function App() {
         <p>{useApi ? 'Джерело даних · REST API / PostgreSQL' : db ? 'Джерело даних · Cloud Firestore' : 'Демонстраційні маршрути'}</p>
       </header>
       <nav aria-label="Розділи">
-        {[['catalog', 'Маршрути'], ['favorites', 'Обране'], ['profile', 'Профіль'], ['feedback', 'Зворотний зв’язок']].map(([id, label]) =>
+        {[['catalog', 'Маршрути'], ['favorites', 'Обране'], ['profile', 'Профіль'], ['feedback', 'Зворотний зв’язок'], ['assistant', 'Помічник']].map(([id, label]) =>
           <button key={id} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>,
         )}
       </nav>
-      {view === 'profile' ? <Profile /> : view === 'feedback' ? <Feedback /> : (
+      {view === 'profile' ? <Profile /> : view === 'feedback' ? <Feedback /> : view === 'assistant' ? <RouteAssistant /> : (
         <section>
           <h2>{view === 'catalog' ? 'Каталог маршрутів' : 'Обрані маршрути'}</h2>
           {view === 'catalog' && (

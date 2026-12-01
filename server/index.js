@@ -2,6 +2,7 @@ import express from 'express'
 import { registerMonitoring } from './monitoring.js'
 import { fileURLToPath } from 'node:url'
 import { registerFeedback } from './feedback.js'
+import { registerAssistant } from './assistant.js'
 import pg from 'pg'
 import { readFileSync } from 'node:fs'
 
@@ -16,6 +17,7 @@ app.disable('x-powered-by')
 registerMonitoring(app, pool)
 app.use(express.json({ limit: '16kb' }))
 registerFeedback(app, pool)
+registerAssistant(app, pool)
 app.get('/api/openapi.json', (_req, res) => res.json(spec))
 
 app.get('/api/routes', async (_req, res) => {
@@ -67,7 +69,7 @@ if (cloud) {
   try {
     await client.query('BEGIN')
     await client.query('SELECT pg_advisory_xact_lock(982105)')
-    for (const file of ['schema.sql', 'feedback.sql']) {
+    for (const file of ['schema.sql', 'feedback.sql', 'extra-routes.sql']) {
       await client.query(readFileSync(new URL(file, import.meta.url), 'utf8'))
     }
     await client.query('COMMIT')

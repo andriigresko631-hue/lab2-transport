@@ -31,7 +31,7 @@ export function registerAssistant(app, pool) {
     )
 
     try {
-      const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite'
+      const model = (process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash-lite').replace(/^models\//, '')
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent'
       const response = await fetch(url, {
         method: 'POST',
@@ -47,7 +47,11 @@ export function registerAssistant(app, pool) {
         return res.status(503).json({ error: 'Gemini обмежив запити. Перевір квоту API або спробуй пізніше.' })
       }
       if (!response.ok) {
-        console.error('Gemini route assistant HTTP', response.status)
+        const detail = await response.json().catch(() => null)
+        const providerStatus = detail?.error?.status
+        console.error('Gemini route assistant HTTP', response.status,
+          'model=' + (/^gemini-[a-z0-9.-]+$/i.test(model) ? model : '[invalid model name]'),
+          'provider=' + (/^[A-Z_]+$/.test(providerStatus ?? '') ? providerStatus : 'UNKNOWN'))
         return res.status(502).json({ error: 'Gemini відхилив запит. Перевір ключ API й модель на сервері.' })
       }
       const data = await response.json()

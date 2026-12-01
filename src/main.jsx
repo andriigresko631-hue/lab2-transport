@@ -4,9 +4,11 @@ import { collection, onSnapshot } from 'firebase/firestore'
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
 import { db, auth, google } from './firebase.js'
 import demo from '../routes.json'
+import Feedback from './Feedback.jsx'
 import './style.css'
 
 const pageSize = 3
+const useApi = import.meta.env.VITE_ROUTE_SOURCE === 'api'
 
 function Profile() {
   const [user, setUser] = useState(null)
@@ -48,6 +50,7 @@ function RouteCard({ route, saved, onToggle }) {
       <p className="route-type">{route.type} №{route.number}</p>
       <h3>{route.from} → {route.to}</h3>
       <p>Інтервал руху · {route.interval} хв</p>
+      <p>Вартість проїзду: {Number.isFinite(route.price) ? route.price + " грн" : "не вказано"}</p>
       <p>{route.accessible ? 'Низькопідлоговий транспорт' : 'Звичайна підлога'}</p>
       <button aria-pressed={saved} onClick={onToggle}>{saved ? 'Прибрати з обраного' : 'Додати в обране'}</button>
     </article>
@@ -55,8 +58,8 @@ function RouteCard({ route, saved, onToggle }) {
 }
 
 function App() {
-  const [routes, setRoutes] = useState(db ? [] : demo.map((route) => ({ ...route, id: route.number })))
-  const [loading, setLoading] = useState(Boolean(db))
+  const [routes, setRoutes] = useState(useApi || db ? [] : demo.map((route) => ({ ...route, id: route.number })))
+  const [loading, setLoading] = useState(useApi || Boolean(db))
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [type, setType] = useState('')
@@ -66,6 +69,22 @@ function App() {
   const [favorites, setFavorites] = useState([])
 
   useEffect(() => {
+    if (useApi) {
+      const controller = new AbortController()
+      async function loadRoutes() {
+        try {
+          const response = await fetch('/api/routes', { signal: controller.signal })
+          if (!response.ok) throw new Error('HTTP ' + response.status)
+          setRoutes(await response.json())
+        } catch (error) {
+          if (!controller.signal.aborted) setError(error.message)
+        } finally {
+          if (!controller.signal.aborted) setLoading(false)
+        }
+      }
+      void loadRoutes()
+      return () => controller.abort()
+    }
     if (!db) return
     return onSnapshot(collection(db, 'routes'), (snapshot) => {
       setRoutes(snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })))
@@ -97,14 +116,14 @@ function App() {
       <header>
         <p>Лабораторна 2</p>
         <h1>Громадський транспорт міста</h1>
-        <p>{db ? 'Джерело даних · Cloud Firestore' : 'Демонстраційні маршрути'}</p>
+        <p>{useApi ? 'Джерело даних · REST API / PostgreSQL' : db ? 'Джерело даних · Cloud Firestore' : 'Демонстраційні маршрути'}</p>
       </header>
       <nav aria-label="Розділи">
-        {[['catalog', 'Маршрути'], ['favorites', 'Обране'], ['profile', 'Профіль']].map(([id, label]) =>
+        {[['catalog', 'Маршрути'], ['favorites', 'Обране'], ['profile', 'Профіль'], ['feedback', 'Зворотний зв’язок']].map(([id, label]) =>
           <button key={id} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>,
         )}
       </nav>
-      {view === 'profile' ? <Profile /> : (
+      {view === 'profile' ? <Profile /> : view === 'feedback' ? <Feedback /> : (
         <section>
           <h2>{view === 'catalog' ? 'Каталог маршрутів' : 'Обрані маршрути'}</h2>
           {view === 'catalog' && (
@@ -124,7 +143,7 @@ function App() {
             </div>
           )}
           {loading && <p role="status">Завантаження маршрутів…</p>}
-          {error && <p role="alert">Помилка Firestore: {error}</p>}
+          {error && <p role="alert">Помилка завантаження маршрутів: {error}</p>}
           {!loading && !error && (
             <>
               {shown.length ? <div className="grid">{shown.map((route) =>
@@ -146,4 +165,5 @@ function App() {
 }
 
 createRoot(document.getElementById('root')).render(<App />)
+
 

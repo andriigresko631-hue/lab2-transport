@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: lab5-city-transport
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm ci --prefix server && npm run build
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24.14.1'
+      - key: NODE_ENV
+        value: production
+      - key: VITE_ROUTE_SOURCE
+        value: api
+      - key: SESSION_COOKIE_SECURE
+        value: 'true'
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lab5-city-transport-db
+          property: connectionString
+databases:
+  - name: lab5-city-transport-db
+    plan: free
+    databaseName: transport
+
